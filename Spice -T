@@ -1,0 +1,2131 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SpiceBox Kitchen — Order, Takeaway &amp; Tiffin</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & RESET (100% Self-Contained, Zero CDN)
+    ========================================================= */
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-soft: #f2f1ec;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-soft: #fff7ed;
+      --primary-border: #fed7aa;
+      --text: #18181b;
+      --text-muted: #57534e;
+      --text-light: #a8a29e;
+      --border: #e7e5e4;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 999px;
+      --shadow-sm: 0 2px 8px rgba(24, 24, 27, 0.05);
+      --shadow-md: 0 8px 24px rgba(24, 24, 27, 0.08);
+      --shadow-lg: 0 18px 40px rgba(24, 24, 27, 0.16);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body.no-scroll {
+      overflow: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* Guardrail: prevent any SVG from ever scaling unexpectedly */
+    svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+      max-width: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 0 22px; }
+    }
+
+    /* =========================================================
+       STICKY HEADER & LOCATION BAR
+    ========================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .navbar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0 8px;
+    }
+
+    .avatar-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--text);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      border: 2px solid var(--primary);
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+    }
+
+    .avatar-btn.logged-in {
+      background: var(--primary);
+      border-color: var(--text);
+    }
+
+    .brand-center {
+      text-align: center;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .brand-dot {
+      color: var(--primary);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cart-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--text);
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(24, 24, 27, 0.18);
+    }
+
+    .cart-badge {
+      background: var(--primary);
+      color: #fff;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .location-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0 10px;
+      border-top: 1px solid #f0eeea;
+    }
+
+    .loc-select {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+
+    .gps-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 6px 11px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .open-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #bbf7d0;
+      padding: 4px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .open-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    @media (min-width: 560px) {
+      .open-pill { display: inline-flex; }
+    }
+
+    /* =========================================================
+       3-OPTION BOXED SEGMENTED TAB BAR [ Order | Takeaway | Tiffin ]
+    ========================================================= */
+    .mode-nav-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      max-width: 520px;
+      margin: 0 auto;
+      border: 2px solid var(--text);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      background: #fff;
+      border-right: 2px solid var(--text);
+    }
+
+    .mode-tab:last-child {
+      border-right: none;
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    @media (min-width: 560px) {
+      .mode-tab {
+        flex-direction: row;
+        gap: 7px;
+        font-size: 14px;
+        padding: 12px 10px;
+      }
+    }
+
+    /* =========================================================
+       MAIN CONTENT & COMMON COMPONENTS
+    ========================================================= */
+    main {
+      padding: 16px 0 96px;
+    }
+
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .promo-banner {
+      background: linear-gradient(135deg, #18181b 0%, #27272a 55%, #9a3412 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-md);
+    }
+
+    @media (min-width: 640px) {
+      .promo-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 28px;
+      }
+    }
+
+    .promo-tag {
+      display: inline-block;
+      background: rgba(234, 88, 12, 0.28);
+      border: 1px solid rgba(251, 146, 60, 0.5);
+      color: #ffedd5;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      margin-bottom: 6px;
+    }
+
+    .promo-title {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: -0.4px;
+    }
+
+    .promo-desc {
+      font-size: 13px;
+      color: #d6d3d1;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-dark {
+      background: var(--text);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .badge.orange { background: var(--primary-soft); color: var(--primary); }
+    .badge.green { background: var(--green-soft); color: var(--green); }
+    .badge.red { background: var(--red-soft); color: var(--red); }
+
+    /* Search & Veg Only Toggle */
+    .filter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .filter-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 440px;
+    }
+
+    .search-box .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px 10px 38px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
+    }
+
+    .veg-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #d6d3d1;
+      border-radius: var(--radius-full);
+      transition: background 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--green);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    .diet-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1.5px solid var(--green);
+      flex-shrink: 0;
+    }
+
+    .diet-mark::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .diet-mark.nonveg {
+      border-color: var(--red);
+    }
+
+    .diet-mark.nonveg::after {
+      background: var(--red);
+    }
+
+    /* Category Pills */
+    .pills-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .pills-scroll::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      padding: 7px 15px;
+      border-radius: var(--radius-full);
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cat-pill.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    /* =========================================================
+       MENU GRID & FOOD CARDS
+    ========================================================= */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 960px) {
+      .menu-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .food-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .food-media {
+      position: relative;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 55%, #fed7aa 100%);
+    }
+
+    .food-media.bg-2 { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); }
+    .food-media.bg-3 { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); }
+    .food-media.bg-4 { background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); }
+    .food-media.bg-5 { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); }
+    .food-media.bg-6 { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); }
+
+    .rating-chip {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .food-body {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .food-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-light);
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .food-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .food-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .food-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid #f0eeea;
+    }
+
+    .food-price {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .add-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1.5px solid var(--primary-border);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+    }
+
+    .add-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--text);
+      color: #fff;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .stepper button {
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 6px 11px;
+    }
+
+    .stepper span {
+      font-size: 12px;
+      font-weight: 800;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    /* =========================================================
+       TAKEAWAY BANNER
+    ========================================================= */
+    .takeaway-banner {
+      background: var(--primary-soft);
+      border: 2px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .takeaway-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .fee-box {
+      background: #fff;
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .slot-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .slot-pill {
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      background: #fff;
+      border: 1px solid var(--primary-border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .slot-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* =========================================================
+       TIFFIN WALLET & SUBSCRIPTIONS
+    ========================================================= */
+    .wallet-card {
+      background: linear-gradient(135deg, #18181b 0%, #27272a 55%, #ea580c 140%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .wallet-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wallet-balance {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+
+    .recharge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .recharge-chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+    }
+
+    .recharge-chip:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .wallet-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .wallet-stat-box {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .plans-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .plans-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .plan-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .plan-card.popular {
+      border: 2px solid var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .plan-price {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 6px;
+    }
+
+    .tiffin-bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .tiffin-bottom-grid { grid-template-columns: 7fr 5fr; }
+    }
+
+    .menu-row {
+      display: flex;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid #f0eeea;
+      font-size: 13px;
+    }
+
+    .menu-row:last-child { border-bottom: none; }
+    .menu-day { font-weight: 800; width: 42px; flex-shrink: 0; color: var(--text); }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    /* =========================================================
+       STICKY MOBILE BOTTOM CART BAR
+    ========================================================= */
+    .mobile-cart-bar {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 35;
+      background: var(--text);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-lg);
+    }
+
+    @media (min-width: 640px) {
+      .mobile-cart-bar { display: none !important; }
+    }
+
+    /* =========================================================
+       MODALS, DRAWERS & FOOTER
+    ========================================================= */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(24, 24, 27, 0.62);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 410px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      z-index: 65;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .bill-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .bill-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .bill-row.total {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 4px;
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .pay-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      background: #fff;
+      padding: 20px 0 88px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .toast-wrap {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 90%;
+      max-width: 340px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--text);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      transition: opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <!-- =========================================================
+       STICKY HEADER (Profile Left | Brand Center | Cart Right)
+  ========================================================= -->
+  <header class="topbar">
+    <div class="container">
+      <div class="navbar">
+        <button type="button" id="avatar-btn" class="avatar-btn" onclick="openProfileModal()" aria-label="User Profile or Sign In">
+          <span id="avatar-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+          <span id="avatar-initials" class="hidden"></span>
+        </button>
+
+        <div class="brand-center">
+          <div class="brand-title">SpiceBox<span class="brand-dot">.</span></div>
+          <div id="brand-greeting" class="brand-sub">Direct Cloud Kitchen • 0% Commission</div>
+        </div>
+
+        <button type="button" class="cart-pill" onclick="openCart()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span id="nav-cart-count" class="cart-badge">0</span>
+          <span id="nav-cart-total">₹0</span>
+        </button>
+      </div>
+
+      <div class="location-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <select id="location-select" class="loc-select" aria-label="Select Delivery Area">
+          <option value="Gomti Nagar, Lucknow">Gomti Nagar, Lucknow</option>
+          <option value="Hazratganj, Lucknow">Hazratganj, Lucknow</option>
+          <option value="Indira Nagar, Lucknow">Indira Nagar, Lucknow</option>
+          <option value="Aliganj, Lucknow">Aliganj, Lucknow</option>
+        </select>
+        <button type="button" class="gps-btn" onclick="useGPS()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+          GPS
+        </button>
+        <span class="open-pill"><span class="open-dot"></span> Open Now</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       3-OPTION BOXED SEGMENTED TAB BAR [ Order | Takeaway | Tiffin ]
+  ========================================================= -->
+  <nav class="mode-nav-wrap">
+    <div class="container">
+      <div class="mode-tabs">
+        <button type="button" id="tab-btn-order" class="mode-tab active" onclick="switchTab('order')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>
+          <span>Order</span>
+        </button>
+        <button type="button" id="tab-btn-takeaway" class="mode-tab" onclick="switchTab('takeaway')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Takeaway</span>
+        </button>
+        <button type="button" id="tab-btn-tiffin" class="mode-tab" onclick="switchTab('tiffin')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+          <span>Tiffin</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       MAIN CONTENT
+  ========================================================= -->
+  <main>
+    <div class="container">
+
+      <!-- TAB 1: ORDER (HOME DELIVERY) -->
+      <section id="tab-order" class="section-stack">
+        <div class="promo-banner">
+          <div>
+            <span class="promo-tag">No Commission • Direct Kitchen Price</span>
+            <h1 class="promo-title">Order Direct &amp; Save 20%</h1>
+            <p class="promo-desc">Skip Zomato &amp; Swiggy markup. Use code <strong>DIRECT10</strong> for an extra 10% off.</p>
+          </div>
+          <button type="button" class="btn-primary" onclick="copyText('DIRECT10', 'Coupon DIRECT10 copied!')">Copy DIRECT10</button>
+        </div>
+
+        <div class="filter-row">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="search-input" class="search-input" placeholder="Search Biryani, Thali, Rolls..." oninput="renderOrderMenu()" />
+          </div>
+          <label class="veg-switch-wrap">
+            <span style="display:inline-flex;align-items:center;gap:7px;"><span class="diet-mark"></span> Veg Only</span>
+            <span class="switch">
+              <input type="checkbox" id="veg-only-toggle" onchange="renderOrderMenu()" />
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div id="category-pills" class="pills-scroll"></div>
+        <div id="order-menu-grid" class="menu-grid"></div>
+      </section>
+
+      <!-- TAB 2: TAKEAWAY (SELF PICKUP) -->
+      <section id="tab-takeaway" class="section-stack hidden">
+        <div class="takeaway-banner">
+          <div class="takeaway-top">
+            <div>
+              <span class="badge orange">Skip the Queue</span>
+              <h2 style="font-size:20px;font-weight:900;margin-top:6px;">Self Pickup from Kitchen</h2>
+              <p style="font-size:13px;color:var(--text-muted);margin-top:2px;">
+                <strong>₹0 Delivery Fee</strong> • Ready in <strong>20 Mins</strong><br />
+                Pickup Address: Shop 4, Vibhuti Khand, Gomti Nagar, Lucknow
+              </p>
+            </div>
+            <div class="fee-box">
+              <div style="font-size:10px;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Fee</div>
+              <div style="font-size:20px;font-weight:900;color:var(--green);">₹0</div>
+            </div>
+          </div>
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-top:12px;">Select Pickup Time Slot</div>
+          <div id="pickup-slots" class="slot-row"></div>
+        </div>
+
+        <div>
+          <h3 style="font-size:18px;font-weight:900;">Popular Takeaway Items</h3>
+          <p style="font-size:12px;color:var(--text-muted);">Freshly packed &amp; hot when you reach the counter.</p>
+        </div>
+        <div id="takeaway-menu-grid" class="menu-grid"></div>
+      </section>
+
+      <!-- TAB 3: TIFFIN (WALLET & SUBSCRIPTIONS) -->
+      <section id="tab-tiffin" class="section-stack hidden">
+        <div class="wallet-card">
+          <div class="wallet-top">
+            <div>
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#fdba74;">SpiceBox Tiffin Wallet</div>
+              <div id="wallet-balance-ui" class="wallet-balance">₹450</div>
+              <div style="font-size:12px;color:#d6d3d1;margin-top:2px;">Recharge once, enjoy daily homestyle meals.</div>
+            </div>
+            <div style="font-size:32px;background:rgba(255,255,255,0.1);padding:10px 12px;border-radius:16px;">🍱</div>
+          </div>
+
+          <div class="recharge-grid">
+            <button type="button" class="recharge-chip" onclick="rechargeWallet(500)">+ ₹500</button>
+            <button type="button" class="recharge-chip" onclick="rechargeWallet(1000)">+ ₹1000</button>
+            <button type="button" class="recharge-chip" onclick="rechargeWallet(2000)">+ ₹2000</button>
+          </div>
+
+          <div class="wallet-stats">
+            <div class="wallet-stat-box">
+              <div style="font-size:10px;text-transform:uppercase;color:#d6d3d1;font-weight:700;">Active Plan</div>
+              <div id="active-plan-ui" style="font-size:13px;font-weight:800;margin-top:2px;">None yet</div>
+            </div>
+            <div class="wallet-stat-box">
+              <div style="font-size:10px;text-transform:uppercase;color:#d6d3d1;font-weight:700;">Today's Status</div>
+              <div id="tiffin-status-badge" style="font-size:13px;font-weight:800;color:#86efac;margin-top:2px;">● Active</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-size:14px;font-weight:800;">Pause / Resume Today's Meal</div>
+            <div id="pause-subtitle" style="font-size:12px;color:var(--green);font-weight:700;margin-top:2px;">Meal scheduled for today (Pause before 10:00 AM)</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="pause-meal-toggle" onchange="togglePauseMeal(this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div>
+          <h3 style="font-size:18px;font-weight:900;margin-bottom:10px;">Veg &amp; Non-Veg Tiffin Plans</h3>
+          <div class="plans-grid">
+            <div class="plan-card">
+              <div>
+                <span class="badge green">Veg • 1 Meal Trial</span>
+                <h4 style="font-size:16px;font-weight:900;margin-top:8px;">Daily Veg Trial</h4>
+                <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">Dal, seasonal sabzi, 4 roti &amp; rice.</p>
+                <div class="plan-price">₹140</div>
+              </div>
+              <button type="button" class="btn-dark" style="width:100%;" onclick="subscribePlan('Daily Veg Trial', 140)">Activate Plan</button>
+            </div>
+
+            <div class="plan-card popular">
+              <div>
+                <span class="badge orange">Veg • Popular • 6 Meals</span>
+                <h4 style="font-size:16px;font-weight:900;margin-top:8px;">Weekly Office Thali</h4>
+                <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">Mon–Sat rotating lunch or dinner.</p>
+                <div class="plan-price">₹840</div>
+              </div>
+              <button type="button" class="btn-primary" style="width:100%;" onclick="subscribePlan('Weekly Office Thali', 840)">Activate Plan</button>
+            </div>
+
+            <div class="plan-card">
+              <div>
+                <span class="badge red">Non-Veg • 6 Meals</span>
+                <h4 style="font-size:16px;font-weight:900;margin-top:8px;">Weekly Non-Veg Box</h4>
+                <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">Chicken curry/egg curry + 4 roti &amp; rice.</p>
+                <div class="plan-price">₹1,099</div>
+              </div>
+              <button type="button" class="btn-dark" style="width:100%;" onclick="subscribePlan('Weekly Non-Veg Box', 1099)">Activate Plan</button>
+            </div>
+
+            <div class="plan-card">
+              <div>
+                <span class="badge green">Best Value • 24 Meals</span>
+                <h4 style="font-size:16px;font-weight:900;margin-top:8px;">Monthly Homestyle</h4>
+                <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">Full month savings. Pause anytime.</p>
+                <div class="plan-price">₹2,999</div>
+              </div>
+              <button type="button" class="btn-dark" style="width:100%;" onclick="subscribePlan('Monthly Homestyle', 2999)">Activate Plan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tiffin-bottom-grid">
+          <div class="card">
+            <h4 style="font-size:16px;font-weight:900;margin-bottom:8px;">Mon–Sat Weekly Menu</h4>
+            <div class="menu-row"><span class="menu-day">Mon</span><span>Dal Tadka + Aloo Gobhi + 4 Roti + Jeera Rice</span></div>
+            <div class="menu-row"><span class="menu-day">Tue</span><span>Rajma Masala + Bhindi Fry + 4 Roti + Rice</span></div>
+            <div class="menu-row"><span class="menu-day">Wed</span><span>Kadhi Pakora + Aloo Jeera + 4 Roti + Rice</span></div>
+            <div class="menu-row"><span class="menu-day">Thu</span><span>Matar Paneer + Dal Fry + 4 Roti + Pulao</span></div>
+            <div class="menu-row"><span class="menu-day">Fri</span><span>Chole Masala + Mix Veg + 4 Roti + Jeera Rice</span></div>
+            <div class="menu-row"><span class="menu-day">Sat</span><span>Shahi Paneer + Dal Makhani + 4 Roti + Sweet</span></div>
+          </div>
+
+          <div class="card">
+            <h4 style="font-size:16px;font-weight:900;margin-bottom:10px;">Wallet Transactions</h4>
+            <div id="wallet-tx-list" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <strong>SpiceBox Kitchen</strong> • Gomti Nagar, Lucknow<br />
+      Direct Order Helpline: +91 98765 43210 • FSSAI Lic. No. 22726000000000
+    </div>
+  </footer>
+
+  <!-- Sticky Mobile Bottom Cart Bar -->
+  <button type="button" id="mobile-cart-bar" class="mobile-cart-bar hidden" onclick="openCart()">
+    <div style="text-align:left;">
+      <div id="mob-cart-count" style="font-size:11px;color:#d6d3d1;font-weight:600;">0 Items</div>
+      <div id="mob-cart-total" style="font-size:16px;font-weight:900;">₹0</div>
+    </div>
+    <span style="font-size:13px;font-weight:800;color:#fdba74;">View Cart →</span>
+  </button>
+
+  <!-- =========================================================
+       CUSTOMER PROFILE & PHONE OTP DEMO SIGN-IN MODAL
+  ========================================================= -->
+  <div id="profile-modal" class="modal-wrap hidden">
+    <div class="backdrop" style="z-index:68;" onclick="closeProfileModal()"></div>
+    <div class="modal-card" style="z-index:72;">
+      <button type="button" class="close-btn" onclick="closeProfileModal()" aria-label="Close">×</button>
+
+      <!-- Logged Out: Phone OTP Demo Sign-In -->
+      <form id="customer-login-form" class="section-stack" style="gap:11px;" onsubmit="verifyCustomerOtp(event)">
+        <div style="padding-right:28px;">
+          <h2 style="font-size:20px;font-weight:900;">Sign In to SpiceBox</h2>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Save your address, past orders &amp; tiffin wallet.</p>
+        </div>
+
+        <div>
+          <label class="field-label">Full Name *</label>
+          <input type="text" id="cust-name" class="input" required placeholder="e.g., Rohit Kumar" />
+        </div>
+        <div>
+          <label class="field-label">10-Digit Mobile Number *</label>
+          <div style="display:flex;gap:8px;">
+            <input type="tel" id="cust-phone" class="input" required pattern="[0-9]{10}" placeholder="9876543210" />
+            <button type="button" class="btn-dark" style="padding:0 12px;font-size:12px;" onclick="sendDemoOtp()">Send OTP</button>
+          </div>
+        </div>
+
+        <div id="otp-display-box" class="hidden" style="background:var(--green-soft);border:1px solid #bbf7d0;border-radius:10px;padding:10px;text-align:center;">
+          <div style="font-size:11px;font-weight:700;color:var(--green);">Demo OTP (shown on screen)</div>
+          <div id="otp-code-text" style="font-size:22px;font-weight:900;letter-spacing:4px;color:var(--green);"></div>
+        </div>
+
+        <div id="otp-input-wrap" class="hidden">
+          <label class="field-label">Enter 6-Digit OTP *</label>
+          <input type="text" id="cust-otp" class="input" maxlength="6" placeholder="123456" style="font-weight:800;letter-spacing:3px;" />
+        </div>
+
+        <div>
+          <label class="field-label">Delivery Address</label>
+          <input type="text" id="cust-address" class="input" placeholder="Gomti Nagar, Lucknow" />
+        </div>
+
+        <button type="submit" class="btn-primary" style="width:100%;">Verify OTP &amp; Sign In</button>
+      </form>
+
+      <!-- Logged In: Profile Drawer View + Saved Orders -->
+      <div id="customer-profile-card" class="hidden section-stack" style="gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;padding-right:28px;">
+          <div id="prof-initials" class="avatar-btn logged-in" style="width:52px;height:52px;font-size:18px;">RK</div>
+          <div style="min-width:0;">
+            <div id="prof-name" style="font-size:17px;font-weight:900;"></div>
+            <div id="prof-phone" style="font-size:12px;color:var(--text-muted);font-weight:600;"></div>
+            <div id="prof-address" style="font-size:11px;color:var(--text-light);"></div>
+          </div>
+        </div>
+
+        <div style="background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--primary);">Tiffin Wallet</div>
+            <div id="prof-wallet" style="font-size:22px;font-weight:900;">₹450</div>
+          </div>
+          <button type="button" class="btn-primary" style="padding:8px 12px;font-size:12px;" onclick="closeProfileModal();switchTab('tiffin');">Recharge</button>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">Saved Orders</div>
+          <div id="prof-orders-list" style="display:flex;flex-direction:column;gap:8px;max-height:180px;overflow-y:auto;"></div>
+        </div>
+
+        <button type="button" class="btn-outline" style="color:var(--red);border-color:#fecaca;" onclick="logoutCustomer()">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SLIDE-OVER CART & CHECKOUT DRAWER
+  ========================================================= -->
+  <div id="cart-backdrop" class="backdrop hidden" onclick="closeCart()"></div>
+  <aside id="cart-drawer" class="drawer">
+    <div class="drawer-head">
+      <div>
+        <h2 style="font-size:18px;font-weight:900;">Your Cart</h2>
+        <div id="drawer-mode-text" style="font-size:12px;color:var(--text-muted);">Home Delivery • Gomti Nagar</div>
+      </div>
+      <button type="button" class="close-btn" style="position:static;" onclick="closeCart()">×</button>
+    </div>
+
+    <div class="drawer-body">
+      <div id="cart-empty" style="text-align:center;padding:40px 10px;">
+        <div style="font-size:44px;">🛒</div>
+        <div style="font-weight:800;margin-top:8px;">Your cart is empty</div>
+        <div style="font-size:12px;color:var(--text-muted);margin:4px 0 14px;">Add delicious items from Order or Takeaway.</div>
+        <button type="button" class="btn-primary" onclick="closeCart()">Browse Menu</button>
+      </div>
+
+      <form id="cart-filled" class="hidden section-stack" style="gap:14px;" onsubmit="placeOrder(event)">
+        <div id="cart-items-list" style="display:flex;flex-direction:column;"></div>
+
+        <!-- Coupon -->
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="coupon-input" class="input" placeholder="Coupon code (DIRECT10)" />
+          <button type="button" class="btn-dark" style="padding:0 14px;font-size:12px;" onclick="applyCoupon()">Apply</button>
+        </div>
+        <div id="coupon-msg" class="hidden" style="font-size:12px;font-weight:700;"></div>
+
+        <!-- Address / Pickup Note -->
+        <div id="address-wrap">
+          <label class="field-label">Delivery Address *</label>
+          <input type="text" id="checkout-address" class="input" placeholder="House no, Landmark, Lucknow" />
+        </div>
+        <div id="pickup-note" class="hidden" style="background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:10px;padding:10px;font-size:12px;font-weight:700;">
+          Self Pickup • Vibhuti Khand, Gomti Nagar • <span id="pickup-slot-text">ASAP 20 mins</span>
+        </div>
+
+        <!-- Bill Breakdown -->
+        <div class="bill-box">
+          <div class="bill-row"><span>Subtotal</span><span id="bill-sub">₹0</span></div>
+          <div id="bill-disc-row" class="bill-row hidden" style="color:var(--green);font-weight:700;"><span>Coupon DIRECT10 (10%)</span><span id="bill-disc">-₹0</span></div>
+          <div class="bill-row"><span>GST (5%)</span><span id="bill-gst">₹0</span></div>
+          <div class="bill-row"><span id="bill-del-label">Delivery Fee (Free ₹499+)</span><span id="bill-del">₹0</span></div>
+          <div class="bill-row total"><span>Grand Total</span><span id="bill-total">₹0</span></div>
+        </div>
+
+        <!-- Payment Method -->
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <div style="font-size:12px;font-weight:800;color:var(--text-muted);">Payment Method</div>
+          <label class="pay-option"><input type="radio" name="pay" value="UPI" checked /> UPI (GPay / PhonePe / Paytm)</label>
+          <label class="pay-option"><input type="radio" name="pay" value="COD" /> Cash on Delivery / Pay at Counter</label>
+          <label class="pay-option"><input type="radio" name="pay" value="Tiffin Wallet" /> Tiffin Wallet</label>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width:100%;padding:13px;font-size:14px;">
+          Place Order • <span id="submit-total">₹0</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       ORDER CONFIRMATION MODAL
+  ========================================================= -->
+  <div id="order-modal" class="modal-wrap hidden">
+    <div class="backdrop" style="z-index:68;" onclick="closeOrderModal()"></div>
+    <div class="modal-card" style="z-index:72;text-align:center;">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 10px;">✓</div>
+      <h2 style="font-size:22px;font-weight:900;">Order Confirmed!</h2>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">Freshly preparing at SpiceBox Kitchen.</p>
+
+      <div id="token-box" class="hidden" style="background:var(--primary-soft);border:2px dashed var(--primary);border-radius:14px;padding:10px;margin-top:12px;">
+        <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--primary);">Pickup Token Number</div>
+        <div id="conf-token" style="font-size:26px;font-weight:900;color:var(--text);">#PK-21</div>
+      </div>
+
+      <div class="bill-box" style="margin:14px 0;text-align:left;">
+        <div class="bill-row"><span>Order ID</span><strong id="conf-id" style="color:var(--text);"></strong></div>
+        <div class="bill-row"><span>Mode</span><strong id="conf-mode" style="color:var(--text);"></strong></div>
+        <div class="bill-row"><span>Payment</span><strong id="conf-pay" style="color:var(--text);"></strong></div>
+        <div class="bill-row total"><span>Total</span><span id="conf-total"></span></div>
+      </div>
+
+      <button type="button" class="btn-green" style="width:100%;margin-bottom:8px;" onclick="sendWhatsAppOrder()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        Order on WhatsApp
+      </button>
+      <button type="button" class="btn-dark" style="width:100%;" onclick="closeOrderModal()">Done</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC (100% localStorage Persistence)
+  ========================================================= -->
+  <script>
+    const KITCHEN_WHATSAPP = '919876543210';
+    const CATEGORIES = ['All', 'Biryani', 'Thalis', 'Curries', 'Rolls', 'Drinks'];
+    const PICKUP_SLOTS = ['ASAP 20 mins', 'Today 1:30 PM', 'Today 7:30 PM', 'Today 8:30 PM'];
+
+    const MENU_ITEMS = [
+      { id: 1, name: 'Hyderabadi Chicken Biryani', category: 'Biryani', price: 249, rating: '4.9', isVeg: false, isTakeaway: true, emoji: '🍗', bg: 'bg-1', desc: 'Slow-cooked dum basmati rice layered with spiced chicken & saffron raita.' },
+      { id: 2, name: 'Royal Veg Thali', category: 'Thalis', price: 229, rating: '4.8', isVeg: true, isTakeaway: false, emoji: '🍱', bg: 'bg-2', desc: 'Paneer Butter Masala, Dal Makhani, 2 Butter Naan, Jeera Rice & Sweet.' },
+      { id: 3, name: 'Paneer Kathi Roll', category: 'Rolls', price: 139, rating: '4.7', isVeg: true, isTakeaway: true, emoji: '🌯', bg: 'bg-3', desc: 'Smoky grilled paneer cubes wrapped in flaky paratha with mint chutney.' },
+      { id: 4, name: 'Butter Chicken Combo', category: 'Curries', price: 279, rating: '4.9', isVeg: false, isTakeaway: true, emoji: '🍛', bg: 'bg-5', desc: 'Creamy tomato-butter chicken gravy served with 2 garlic naan.' },
+      { id: 5, name: 'Veg Hakka Noodles', category: 'Curries', price: 159, rating: '4.6', isVeg: true, isTakeaway: true, emoji: '🍜', bg: 'bg-4', desc: 'Wok-tossed street-style noodles with crisp veggies and garlic soy.' },
+      { id: 6, name: 'Dal Makhani & Rice Bowl', category: 'Thalis', price: 189, rating: '4.8', isVeg: true, isTakeaway: false, emoji: '🍚', bg: 'bg-2', desc: '12-hour slow simmered black lentils with steamed basmati rice.' },
+      { id: 7, name: 'Masala Chaas', category: 'Drinks', price: 49, rating: '4.7', isVeg: true, isTakeaway: true, emoji: '🥛', bg: 'bg-3', desc: 'Chilled spiced buttermilk with roasted jeera and fresh mint.' },
+      { id: 8, name: 'Cold Coffee', category: 'Drinks', price: 99, rating: '4.8', isVeg: true, isTakeaway: true, emoji: '🧋', bg: 'bg-6', desc: 'Thick, frothy café-style iced coffee blended to perfection.' }
+    ];
+
+    const state = {
+      activeTab: 'order',
+      category: 'All',
+      pickupSlot: 'ASAP 20 mins',
+      location: 'Gomti Nagar, Lucknow',
+      couponApplied: false,
+      demoOtp: null,
+      walletBalance: 450,
+      activePlan: null,
+      tiffinPaused: false,
+      user: null,
+      cart: {},
+      orders: [],
+      txHistory: [{ title: 'Welcome Bonus', amount: 450, type: 'credit', time: 'Today' }],
+      lastOrder: null
+    };
+
+    function loadState() {
+      try {
+        const c = localStorage.getItem('sb_cart');
+        const u = localStorage.getItem('sb_user');
+        const o = localStorage.getItem('sb_orders');
+        const w = localStorage.getItem('sb_wallet');
+        const p = localStorage.getItem('sb_plan');
+        const tx = localStorage.getItem('sb_tx');
+        const pause = localStorage.getItem('sb_paused');
+
+        if (c) state.cart = JSON.parse(c);
+        if (u) state.user = JSON.parse(u);
+        if (o) state.orders = JSON.parse(o);
+        if (w !== null) state.walletBalance = Number(w);
+        if (p) state.activePlan = p;
+        if (tx) state.txHistory = JSON.parse(tx);
+        if (pause === 'true') state.tiffinPaused = true;
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('sb_cart', JSON.stringify(state.cart));
+        localStorage.setItem('sb_orders', JSON.stringify(state.orders));
+        localStorage.setItem('sb_wallet', String(state.walletBalance));
+        localStorage.setItem('sb_tx', JSON.stringify(state.txHistory));
+        localStorage.setItem('sb_paused', String(state.tiffinPaused));
+        if (state.activePlan) localStorage.setItem('sb_plan', state.activePlan);
+        if (state.user) localStorage.setItem('sb_user', JSON.stringify(state.user));
+        else localStorage.removeItem('sb_user');
+      } catch (e) {}
+    }
+
+    function init() {
+      loadState();
+      document.getElementById('location-select').addEventListener('change', (e) => {
+        state.location = e.target.value;
+        updateCartUI();
+      });
+      document.getElementById('pause-meal-toggle').checked = state.tiffinPaused;
+      renderProfileUI();
+      renderCategories();
+      renderOrderMenu();
+      renderPickupSlots();
+      renderTakeawayMenu();
+      renderTiffinUI();
+      applyPauseUI(state.tiffinPaused);
+      updateCartUI();
+    }
+
+    // ---- GPS ----
+    function useGPS() {
+      if (!navigator.geolocation) {
+        toast('GPS is not supported on this browser.');
+        return;
+      }
+      toast('Detecting your current location...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const text = `GPS: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+          const sel = document.getElementById('location-select');
+          let opt = document.getElementById('gps-opt');
+          if (!opt) {
+            opt = document.createElement('option');
+            opt.id = 'gps-opt';
+            sel.insertBefore(opt, sel.firstChild);
+          }
+          opt.value = text;
+          opt.textContent = text;
+          sel.value = text;
+          state.location = text;
+          updateCartUI();
+          toast('Current GPS location updated!');
+        },
+        () => toast('Permission denied. Please choose your area.'),
+        { timeout: 8000 }
+      );
+    }
+
+    // ---- TABS ----
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['order', 'takeaway', 'tiffin'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
+      });
+      updateCartUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCategories() {
+      document.getElementById('category-pills').innerHTML = CATEGORIES.map(cat =>
+        `<button type="button" class="cat-pill ${state.category === cat ? 'active' : ''}" onclick="setCategory('${cat}')">${cat}</button>`
+      ).join('');
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      renderCategories();
+      renderOrderMenu();
+    }
+
+    function renderFoodCard(item) {
+      const qty = state.cart[item.id] || 0;
+      return `
+        <article class="food-card">
+          <div class="food-media ${item.bg}">
+            <span>${item.emoji}</span>
+            <span class="rating-chip">★ ${item.rating}</span>
+          </div>
+          <div class="food-body">
+            <div>
+              <div class="food-meta">
+                <span class="diet-mark ${item.isVeg ? '' : 'nonveg'}"></span>
+                <span>${item.isVeg ? 'Veg' : 'Non-Veg'} • ${item.category}</span>
+              </div>
+              <h3 class="food-title">${item.name}</h3>
+              <p class="food-desc">${item.desc}</p>
+            </div>
+            <div class="food-footer">
+              <span class="food-price">₹${item.price}</span>
+              ${qty === 0
+                ? `<button type="button" class="add-btn" onclick="updateQty(${item.id}, 1)">+ Add</button>`
+                : `<div class="stepper"><button type="button" onclick="updateQty(${item.id}, -1)">−</button><span>${qty}</span><button type="button" onclick="updateQty(${item.id}, 1)">+</button></div>`}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderOrderMenu() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const vegOnly = document.getElementById('veg-only-toggle').checked;
+      const list = MENU_ITEMS.filter(i => {
+        const okCat = state.category === 'All' || i.category === state.category;
+        const okVeg = !vegOnly || i.isVeg;
+        const okQ = !q || i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q);
+        return okCat && okVeg && okQ;
+      });
+      document.getElementById('order-menu-grid').innerHTML = list.length
+        ? list.map(renderFoodCard).join('')
+        : '<div class="card" style="grid-column:1/-1;text-align:center;padding:30px;"><strong>No dishes found</strong></div>';
+    }
+
+    function renderPickupSlots() {
+      document.getElementById('pickup-slots').innerHTML = PICKUP_SLOTS.map(s =>
+        `<button type="button" class="slot-pill ${state.pickupSlot === s ? 'active' : ''}" onclick="setPickupSlot('${s}')">${s}</button>`
+      ).join('');
+    }
+
+    function setPickupSlot(slot) {
+      state.pickupSlot = slot;
+      renderPickupSlots();
+      updateCartUI();
+      toast(`Pickup slot: ${slot}`);
+    }
+
+    function renderTakeawayMenu() {
+      document.getElementById('takeaway-menu-grid').innerHTML = MENU_ITEMS.filter(i => i.isTakeaway).map(renderFoodCard).join('');
+    }
+
+    // ---- TIFFIN WALLET ----
+    function renderTiffinUI() {
+      document.getElementById('wallet-balance-ui').textContent = `₹${state.walletBalance}`;
+      document.getElementById('active-plan-ui').textContent = state.activePlan || 'None yet';
+      document.getElementById('prof-wallet').textContent = `₹${state.walletBalance}`;
+      document.getElementById('wallet-tx-list').innerHTML = state.txHistory.map(t => `
+        <div class="tx-item">
+          <div>
+            <div style="font-weight:700;">${t.title}</div>
+            <div style="font-size:11px;color:var(--text-light);">${t.time}</div>
+          </div>
+          <span style="font-weight:900;color:${t.type === 'credit' ? 'var(--green)' : 'var(--red)'};">${t.type === 'credit' ? '+' : '-'}₹${t.amount}</span>
+        </div>
+      `).join('');
+    }
+
+    function rechargeWallet(amt) {
+      state.walletBalance += amt;
+      state.txHistory.unshift({ title: 'Wallet Recharge', amount: amt, type: 'credit', time: 'Just now' });
+      saveState();
+      renderTiffinUI();
+      toast(`₹${amt} added to Tiffin Wallet!`);
+    }
+
+    function applyPauseUI(paused) {
+      const badge = document.getElementById('tiffin-status-badge');
+      const sub = document.getElementById('pause-subtitle');
+      if (paused) {
+        badge.textContent = '● Paused';
+        badge.style.color = '#d6d3d1';
+        sub.textContent = "Today's meal is paused.";
+        sub.style.color = 'var(--text-muted)';
+      } else {
+        badge.textContent = '● Active';
+        badge.style.color = '#86efac';
+        sub.textContent = 'Meal scheduled for today (Pause before 10:00 AM)';
+        sub.style.color = 'var(--green)';
+      }
+    }
+
+    function togglePauseMeal(paused) {
+      state.tiffinPaused = paused;
+      saveState();
+      applyPauseUI(paused);
+      toast(paused ? "Today's meal paused." : "Today's meal resumed.");
+    }
+
+    function subscribePlan(name, price) {
+      if (state.walletBalance < price) {
+        toast(`Low balance! Recharge ₹${price - state.walletBalance} more.`);
+        return;
+      }
+      state.walletBalance -= price;
+      state.activePlan = name;
+      state.txHistory.unshift({ title: name, amount: price, type: 'debit', time: 'Just now' });
+      saveState();
+      renderTiffinUI();
+      toast(`${name} activated!`);
+    }
+
+    // ---- CART & CHECKOUT ----
+    function updateQty(id, delta) {
+      const next = (state.cart[id] || 0) + delta;
+      if (next <= 0) delete state.cart[id];
+      else state.cart[id] = next;
+      saveState();
+      renderOrderMenu();
+      renderTakeawayMenu();
+      updateCartUI();
+    }
+
+    function calcBill() {
+      let count = 0, subtotal = 0;
+      Object.entries(state.cart).forEach(([id, qty]) => {
+        const item = MENU_ITEMS.find(i => i.id === Number(id));
+        if (item) { count += qty; subtotal += item.price * qty; }
+      });
+      const discount = state.couponApplied ? Math.round(subtotal * 0.1) : 0;
+      const taxable = subtotal - discount;
+      const gst = Math.round(taxable * 0.05);
+      const isTakeaway = state.activeTab === 'takeaway';
+      const delivery = (subtotal === 0 || isTakeaway) ? 0 : (subtotal >= 499 ? 0 : 40);
+      return { count, subtotal, discount, gst, delivery, total: taxable + gst + delivery, isTakeaway };
+    }
+
+    function updateCartUI() {
+      const b = calcBill();
+      document.getElementById('nav-cart-count').textContent = b.count;
+      document.getElementById('nav-cart-total').textContent = `₹${b.subtotal}`;
+
+      const mob = document.getElementById('mobile-cart-bar');
+      if (b.count > 0 && state.activeTab !== 'tiffin') {
+        mob.classList.remove('hidden');
+        document.getElementById('mob-cart-count').textContent = `${b.count} Items • ${b.isTakeaway ? 'Takeaway' : 'Order'}`;
+        document.getElementById('mob-cart-total').textContent = `₹${b.total}`;
+      } else {
+        mob.classList.add('hidden');
+      }
+
+      document.getElementById('drawer-mode-text').textContent = b.isTakeaway
+        ? `Self Pickup • ${state.pickupSlot}`
+        : `Home Delivery • ${state.location}`;
+      document.getElementById('address-wrap').classList.toggle('hidden', b.isTakeaway);
+      document.getElementById('pickup-note').classList.toggle('hidden', !b.isTakeaway);
+      document.getElementById('pickup-slot-text').textContent = state.pickupSlot;
+      document.getElementById('bill-del-label').textContent = b.isTakeaway ? 'Pickup Fee' : 'Delivery Fee (Free ₹499+)';
+
+      if (b.count === 0) {
+        document.getElementById('cart-empty').classList.remove('hidden');
+        document.getElementById('cart-filled').classList.add('hidden');
+        return;
+      }
+      document.getElementById('cart-empty').classList.add('hidden');
+      document.getElementById('cart-filled').classList.remove('hidden');
+
+      document.getElementById('cart-items-list').innerHTML = Object.entries(state.cart).map(([id, qty]) => {
+        const item = MENU_ITEMS.find(i => i.id === Number(id));
+        if (!item) return '';
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0eeea;gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name}</div>
+              <div style="font-size:11px;color:var(--text-muted);">₹${item.price} each</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <div class="stepper"><button type="button" onclick="updateQty(${item.id}, -1)">−</button><span>${qty}</span><button type="button" onclick="updateQty(${item.id}, 1)">+</button></div>
+              <span style="font-size:12px;font-weight:800;width:44px;text-align:right;">₹${item.price * qty}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('bill-sub').textContent = `₹${b.subtotal}`;
+      document.getElementById('bill-disc-row').classList.toggle('hidden', !state.couponApplied);
+      document.getElementById('bill-disc').textContent = `-₹${b.discount}`;
+      document.getElementById('bill-gst').textContent = `₹${b.gst}`;
+      document.getElementById('bill-del').textContent = b.delivery === 0 ? 'FREE' : `₹${b.delivery}`;
+      document.getElementById('bill-total').textContent = `₹${b.total}`;
+      document.getElementById('submit-total').textContent = `₹${b.total}`;
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+      const msg = document.getElementById('coupon-msg');
+      msg.classList.remove('hidden');
+      if (code === 'DIRECT10') {
+        state.couponApplied = true;
+        msg.textContent = '✓ DIRECT10 applied (10% off)!';
+        msg.style.color = 'var(--green)';
+      } else {
+        state.couponApplied = false;
+        msg.textContent = 'Invalid code. Try DIRECT10.';
+        msg.style.color = 'var(--red)';
+      }
+      updateCartUI();
+    }
+
+    function openCart() {
+      document.getElementById('cart-backdrop').classList.remove('hidden');
+      document.getElementById('cart-drawer').classList.add('open');
+      document.body.classList.add('no-scroll');
+    }
+
+    function closeCart() {
+      document.getElementById('cart-backdrop').classList.add('hidden');
+      document.getElementById('cart-drawer').classList.remove('open');
+      document.body.classList.remove('no-scroll');
+    }
+
+    function placeOrder(e) {
+      e.preventDefault();
+      const b = calcBill();
+      const payment = document.querySelector('input[name="pay"]:checked').value;
+      if (payment === 'Tiffin Wallet') {
+        if (state.walletBalance < b.total) {
+          toast('Low Tiffin Wallet balance!');
+          return;
+        }
+        state.walletBalance -= b.total;
+        state.txHistory.unshift({ title: b.isTakeaway ? 'Takeaway Order' : 'Delivery Order', amount: b.total, type: 'debit', time: 'Just now' });
+      }
+
+      const items = Object.entries(state.cart).map(([id, qty]) => {
+        const it = MENU_ITEMS.find(i => i.id === Number(id));
+        return it ? `${qty}x ${it.name}` : '';
+      }).filter(Boolean).join(', ');
+
+      const newOrder = {
+        id: '#SB-' + Math.floor(1000 + Math.random() * 9000),
+        customer: state.user ? state.user.name : 'Guest Customer',
+        mode: b.isTakeaway ? 'Takeaway' : 'Order',
+        token: b.isTakeaway ? '#PK-' + Math.floor(10 + Math.random() * 89) : null,
+        items,
+        address: b.isTakeaway ? `Pickup (${state.pickupSlot})` : (document.getElementById('checkout-address').value.trim() || state.location),
+        total: b.total,
+        payment,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      state.orders.unshift(newOrder);
+      state.lastOrder = newOrder;
+      state.cart = {};
+      state.couponApplied = false;
+      saveState();
+
+      document.getElementById('conf-id').textContent = newOrder.id;
+      document.getElementById('conf-mode').textContent = b.isTakeaway ? `Takeaway (${state.pickupSlot})` : 'Home Delivery';
+      document.getElementById('conf-pay').textContent = payment;
+      document.getElementById('conf-total').textContent = `₹${newOrder.total}`;
+      document.getElementById('token-box').classList.toggle('hidden', !b.isTakeaway);
+      if (newOrder.token) document.getElementById('conf-token').textContent = newOrder.token;
+
+      closeCart();
+      document.getElementById('order-modal').classList.remove('hidden');
+      document.body.classList.add('no-scroll');
+      renderOrderMenu();
+      renderTakeawayMenu();
+      renderTiffinUI();
+      renderProfileUI();
+      updateCartUI();
+    }
+
+    function closeOrderModal() {
+      document.getElementById('order-modal').classList.add('hidden');
+      document.body.classList.remove('no-scroll');
+    }
+
+    function sendWhatsAppOrder() {
+      if (!state.lastOrder) return;
+      const o = state.lastOrder;
+      const msg = [
+        `*New SpiceBox Order ${o.id}*`,
+        `Mode: ${o.mode}${o.token ? ' (' + o.token + ')' : ''}`,
+        `Customer: ${o.customer}`,
+        `Items: ${o.items}`,
+        `Address/Slot: ${o.address}`,
+        `Payment: ${o.payment}`,
+        `*Total: ₹${o.total}*`
+      ].join('\n');
+      window.open(`https://wa.me/${KITCHEN_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // ---- PROFILE & PHONE OTP DEMO ----
+    function openProfileModal() {
+      renderProfileUI();
+      document.getElementById('profile-modal').classList.remove('hidden');
+      document.body.classList.add('no-scroll');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.add('hidden');
+      document.body.classList.remove('no-scroll');
+    }
+
+    function getInitials(name) {
+      return name.trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'U';
+    }
+
+    function renderProfileUI() {
+      const btn = document.getElementById('avatar-btn');
+      const icon = document.getElementById('avatar-icon');
+      const init = document.getElementById('avatar-initials');
+      const greeting = document.getElementById('brand-greeting');
+
+      if (state.user) {
+        const initials = getInitials(state.user.name);
+        btn.classList.add('logged-in');
+        icon.classList.add('hidden');
+        init.classList.remove('hidden');
+        init.textContent = initials;
+        greeting.textContent = `Hi, ${state.user.name.split(' ')[0]} • Direct Price`;
+
+        document.getElementById('customer-login-form').classList.add('hidden');
+        document.getElementById('customer-profile-card').classList.remove('hidden');
+        document.getElementById('prof-initials').textContent = initials;
+        document.getElementById('prof-name').textContent = state.user.name;
+        document.getElementById('prof-phone').textContent = `+91 ${state.user.phone}`;
+        document.getElementById('prof-address').textContent = state.user.address || state.location;
+        document.getElementById('prof-wallet').textContent = `₹${state.walletBalance}`;
+
+        const listEl = document.getElementById('prof-orders-list');
+        listEl.innerHTML = state.orders.length
+          ? state.orders.map(o => `
+              <div class="tx-item" style="align-items:flex-start;">
+                <div style="min-width:0;padding-right:8px;">
+                  <div style="font-weight:800;font-size:12px;">${o.id} • ${o.mode}${o.token ? ' (' + o.token + ')' : ''}</div>
+                  <div style="font-size:11px;color:var(--text-muted);">${o.items}</div>
+                </div>
+                <span style="font-weight:900;font-size:12px;flex-shrink:0;">₹${o.total}</span>
+              </div>
+            `).join('')
+          : '<div style="font-size:12px;color:var(--text-light);text-align:center;padding:10px;">No saved orders yet.</div>';
+      } else {
+        btn.classList.remove('logged-in');
+        icon.classList.remove('hidden');
+        init.classList.add('hidden');
+        greeting.textContent = 'Direct Cloud Kitchen • 0% Commission';
+        document.getElementById('customer-login-form').classList.remove('hidden');
+        document.getElementById('customer-profile-card').classList.add('hidden');
+      }
+    }
+
+    function sendDemoOtp() {
+      const phone = document.getElementById('cust-phone').value.trim();
+      if (phone.length !== 10) {
+        toast('Enter a valid 10-digit mobile number.');
+        return;
+      }
+      state.demoOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('otp-code-text').textContent = state.demoOtp;
+      document.getElementById('otp-display-box').classList.remove('hidden');
+      document.getElementById('otp-input-wrap').classList.remove('hidden');
+      toast(`Demo OTP: ${state.demoOtp}`);
+    }
+
+    function verifyCustomerOtp(e) {
+      e.preventDefault();
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const address = document.getElementById('cust-address').value.trim() || state.location;
+      const otp = document.getElementById('cust-otp').value.trim();
+
+      if (!state.demoOtp) {
+        sendDemoOtp();
+        toast('Enter the 6-digit OTP shown on screen.');
+        return;
+      }
+      if (otp !== state.demoOtp) {
+        toast('Incorrect OTP! Please check the code.');
+        return;
+      }
+
+      state.user = { name, phone, address };
+      saveState();
+      renderProfileUI();
+      toast(`Welcome, ${name}!`);
+    }
+
+    function logoutCustomer() {
+      state.user = null;
+      saveState();
+      renderProfileUI();
+      toast('Signed out.');
+    }
+
+    // ---- UTILS ----
+    function copyText(text, msg) {
+      const inp = document.createElement('input');
+      inp.value = text;
+      document.body.appendChild(inp);
+      inp.select();
+      document.execCommand('copy');
+      document.body.removeChild(inp);
+      toast(msg);
+    }
+
+    function toast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2400);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
+```
