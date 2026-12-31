@@ -2243,6 +2243,73 @@
   });
 })();
 </script>
+ <script>
+(function () {
+  const ADMIN_EMAIL = "sonikashyap755@gmail.com";
+
+  function openAdminModal() {
+    if (document.getElementById("sb-admin-modal")) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "sb-admin-modal";
+    wrap.style.cssText =
+      "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+
+    wrap.innerHTML = `
+      <div style="background:#16161a;color:#fff;width:100%;max-width:420px;border-radius:14px;padding:20px;font-family:sans-serif;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong>SpiceBox Admin</strong>
+          <button id="sb-admin-close" style="background:#333;color:#fff;border:0;border-radius:8px;padding:6px 10px;">X</button>
+        </div>
+        <p style="font-size:13px;color:#ccc;margin:0 0 10px;">
+          Email: ${ADMIN_EMAIL}
+        </p>
+        <input
+          id="sb-admin-email"
+          type="email"
+          placeholder="Admin email"
+          style="width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;margin-bottom:10px;box-sizing:border-box;"
+        />
+        <button
+          id="sb-admin-login"
+          style="width:100%;padding:10px;border-radius:8px;border:0;background:#ea580c;color:#fff;font-weight:bold;"
+        >
+          Unlock Admin View
+        </button>
+        <div id="sb-admin-status" style="margin-top:12px;font-size:13px;color:#fbbf24;"></div>
+      </div>
+    `;
+
+    document.body.appendChild(wrap);
+
+    wrap.querySelector("#sb-admin-close").onclick = () => wrap.remove();
+
+    wrap.querySelector("#sb-admin-login").onclick = () => {
+      const val = (wrap.querySelector("#sb-admin-email").value || "").trim().toLowerCase();
+      const status = wrap.querySelector("#sb-admin-status");
+
+      if (val !== ADMIN_EMAIL) {
+        status.textContent = "यह ईमेल एडमिन के लिए अधिकृत नहीं है।";
+        return;
+      }
+
+      const orders = JSON.parse(localStorage.getItem("spicebox_orders") || "[]");
+      status.textContent = "लॉगिन verified। लोकल सेव्ड ऑर्डर्स: " + orders.length;
+    };
+  }
+
+  function checkHash() {
+    if (location.hash.toLowerCase() === "#admin") {
+      openAdminModal();
+    }
+  }
+
+  window.addEventListener("hashchange", checkHash);
+  window.addEventListener("DOMContentLoaded", checkHash);
+  setTimeout(checkHash, 300);
+})();
+ </script>
+  
   
 
 </body>
