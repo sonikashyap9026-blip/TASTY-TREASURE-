@@ -2127,26 +2127,26 @@
 </script>
 
 <script>
-  const PAYMENT_CONFIG = {
+(function () {
+  const targetWa = "916394754546";
+  const targetUpi = "9026794247@ptyes";
+
+  window.PAYMENT_CONFIG = Object.assign({}, window.PAYMENT_CONFIG || {}, {
     brandName: "SpiceBox Kitchen",
-    upiId: "9026794247@ptyes",
-    whatsappNumber: "916394754546",
+    upiId: targetUpi,
+    whatsappNumber: targetWa,
     qrImagePath: "upi-qr.png"
-  };
+  });
 
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyBxCkJpRbIRdivRLo-gJKkDhyvEtThwN5o",
-    authDomain: "spicebox-kitchen.firebaseapp.com",
-    projectId: "spicebox-kitchen",
-    storageBucket: "spicebox-kitchen.firebasestorage.app",
-    messagingSenderId: "286855282352",
-    appId: "1:286855282352:web:c4c54779df1ed841c6c575",
-    measurementId: "G-CN4RRCB90Q"
-  };
-
-  window.PAYMENT_CONFIG = PAYMENT_CONFIG;
-  window.firebaseConfig = firebaseConfig;
+  document.addEventListener("click", function (e) {
+    const link = e.target.closest("a[href*='wa.me'], a[href*='api.whatsapp.com']");
+    if (!link) return;
+    link.href = link.href
+      .replace(/wa\.me\/\d+/i, "wa.me/" + targetWa)
+      .replace(/phone=\d+/i, "phone=" + targetWa);
+  }, true);
+})();
 </script>
+
 </body>
 </html>
