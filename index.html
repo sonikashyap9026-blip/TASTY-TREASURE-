@@ -2247,68 +2247,242 @@
 (function () {
   const ADMIN_EMAIL = "sonikashyap755@gmail.com";
 
-  function openAdminModal() {
-    if (document.getElementById("sb-admin-modal")) return;
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
 
-    const wrap = document.createElement("div");
-    wrap.id = "sb-admin-modal";
-    wrap.style.cssText =
-      "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+  function getOrders() {
+    const keys = ["spicebox_orders", "orders", "sb_orders"];
+    for (const k of keys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return { key: k, data: parsed };
+      } catch (_) {}
+    }
+    return { key: "spicebox_orders", data: [] };
+  }
 
-    wrap.innerHTML = `
-      <div style="background:#16161a;color:#fff;width:100%;max-width:420px;border-radius:14px;padding:20px;font-family:sans-serif;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong>SpiceBox Admin</strong>
-          <button id="sb-admin-close" style="background:#333;color:#fff;border:0;border-radius:8px;padding:6px 10px;">X</button>
+  function saveOrders(key, list) {
+    localStorage.setItem(key, JSON.stringify(list));
+  }
+
+  function getMenu() {
+    const keys = ["spicebox_menu", "menu_items", "sb_menu"];
+    for (const k of keys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return { key: k, data: parsed };
+      } catch (_) {}
+    }
+    return { key: "spicebox_menu", data: [] };
+  }
+
+  function saveMenu(key, list) {
+    localStorage.setItem(key, JSON.stringify(list));
+  }
+
+  function openPanel() {
+    if (document.getElementById("sb-admin-panel")) return;
+
+    const savedAuth = sessionStorage.getItem("sb_admin_authed") === "1";
+
+    const root = document.createElement("div");
+    root.id = "sb-admin-panel";
+    root.style.cssText =
+      "position:fixed;inset:0;background:#0b0b0e;color:#f4f4f6;z-index:999999;overflow:auto;font-family:system-ui,-apple-system,sans-serif;";
+
+    root.innerHTML = `
+      <div style="max-width:920px;margin:0 auto;padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #26262e;padding-bottom:12px;margin-bottom:16px;">
+          <div>
+            <div style="font-size:18px;font-weight:700;">SpiceBox Admin Dashboard</div>
+            <div style="font-size:12px;color:#9ca3af;">${esc(ADMIN_EMAIL)}</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="sb-logout" style="background:#27272f;color:#fff;border:1px solid #3f3f4a;border-radius:8px;padding:8px 12px;cursor:pointer;">Logout</button>
+            <button id="sb-close" style="background:#ea580c;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;">Exit</button>
+          </div>
         </div>
-        <p style="font-size:13px;color:#ccc;margin:0 0 10px;">
-          Email: ${ADMIN_EMAIL}
-        </p>
-        <input
-          id="sb-admin-email"
-          type="email"
-          placeholder="Admin email"
-          style="width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;margin-bottom:10px;box-sizing:border-box;"
-        />
-        <button
-          id="sb-admin-login"
-          style="width:100%;padding:10px;border-radius:8px;border:0;background:#ea580c;color:#fff;font-weight:bold;"
-        >
-          Unlock Admin View
-        </button>
-        <div id="sb-admin-status" style="margin-top:12px;font-size:13px;color:#fbbf24;"></div>
+
+        <div id="sb-auth-box" style="display:${savedAuth ? "none" : "block"};max-width:420px;margin:40px auto;background:#15151b;border:1px solid #2a2a35;border-radius:14px;padding:20px;">
+          <h3 style="margin:0 0 8px;">Admin Sign In</h3>
+          <p style="margin:0 0 12px;font-size:13px;color:#9ca3af;">Authorized email से लॉगिन करें।</p>
+          <input id="sb-email-input" type="email" value="${esc(ADMIN_EMAIL)}" style="width:100%;padding:10px;border-radius:8px;border:1px solid #3a3a46;background:#0f0f14;color:#fff;margin-bottom:10px;box-sizing:border-box;" />
+          <button id="sb-auth-btn" style="width:100%;padding:11px;border-radius:8px;border:0;background:#ea580c;color:#fff;font-weight:700;cursor:pointer;">Open Dashboard</button>
+          <div id="sb-auth-err" style="color:#f87171;font-size:13px;margin-top:10px;"></div>
+        </div>
+
+        <div id="sb-dash" style="display:${savedAuth ? "block" : "none"};">
+          <div id="sb-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;"></div>
+
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <button class="sb-tab" data-tab="orders" style="padding:9px 14px;border-radius:8px;border:0;background:#ea580c;color:#fff;font-weight:700;cursor:pointer;">Orders</button>
+            <button class="sb-tab" data-tab="menu" style="padding:9px 14px;border-radius:8px;border:1px solid #333;background:#181820;color:#fff;font-weight:600;cursor:pointer;">Menu</button>
+          </div>
+
+          <div id="sb-tab-orders"></div>
+          <div id="sb-tab-menu" style="display:none;"></div>
+        </div>
       </div>
     `;
 
-    document.body.appendChild(wrap);
+    document.body.appendChild(root);
 
-    wrap.querySelector("#sb-admin-close").onclick = () => wrap.remove();
+    const closePanel = () => {
+      root.remove();
+      if (location.hash.toLowerCase() === "#admin") {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    };
 
-    wrap.querySelector("#sb-admin-login").onclick = () => {
-      const val = (wrap.querySelector("#sb-admin-email").value || "").trim().toLowerCase();
-      const status = wrap.querySelector("#sb-admin-status");
+    root.querySelector("#sb-close").onclick = closePanel;
+    root.querySelector("#sb-logout").onclick = () => {
+      sessionStorage.removeItem("sb_admin_authed");
+      root.querySelector("#sb-dash").style.display = "none";
+      root.querySelector("#sb-auth-box").style.display = "block";
+    };
 
-      if (val !== ADMIN_EMAIL) {
-        status.textContent = "यह ईमेल एडमिन के लिए अधिकृत नहीं है।";
+    root.querySelector("#sb-auth-btn").onclick = () => {
+      const em = (root.querySelector("#sb-email-input").value || "").trim().toLowerCase();
+      const err = root.querySelector("#sb-auth-err");
+      if (em !== ADMIN_EMAIL) {
+        err.textContent = "यह ईमेल अधिकृत नहीं है।";
         return;
       }
-
-      const orders = JSON.parse(localStorage.getItem("spicebox_orders") || "[]");
-      status.textContent = "लॉगिन verified। लोकल सेव्ड ऑर्डर्स: " + orders.length;
+      sessionStorage.setItem("sb_admin_authed", "1");
+      err.textContent = "";
+      root.querySelector("#sb-auth-box").style.display = "none";
+      root.querySelector("#sb-dash").style.display = "block";
+      renderAll();
     };
+
+    root.querySelectorAll(".sb-tab").forEach((btn) => {
+      btn.onclick = () => {
+        const t = btn.dataset.tab;
+        root.querySelectorAll(".sb-tab").forEach((b) => {
+          const active = b.dataset.tab === t;
+          b.style.background = active ? "#ea580c" : "#181820";
+          b.style.border = active ? "0" : "1px solid #333";
+        });
+        root.querySelector("#sb-tab-orders").style.display = t === "orders" ? "block" : "none";
+        root.querySelector("#sb-tab-menu").style.display = t === "menu" ? "block" : "none";
+      };
+    });
+
+    function renderAll() {
+      const { key: oKey, data: orders } = getOrders();
+      const { key: mKey, data: menu } = getMenu();
+
+      const totalRev = orders.reduce((sum, o) => sum + (Number(o.total || o.amount || 0) || 0), 0);
+      const pendingCount = orders.filter((o) => (o.status || "Pending") !== "Delivered").length;
+
+      root.querySelector("#sb-stats").innerHTML = `
+        <div style="background:#15151b;border:1px solid #262630;border-radius:12px;padding:12px;">
+          <div style="font-size:12px;color:#9ca3af;">Orders</div>
+          <div style="font-size:22px;font-weight:700;">${orders.length}</div>
+        </div>
+        <div style="background:#15151b;border:1px solid #262630;border-radius:12px;padding:12px;">
+          <div style="font-size:12px;color:#9ca3af;">Pending</div>
+          <div style="font-size:22px;font-weight:700;color:#fbbf24;">${pendingCount}</div>
+        </div>
+        <div style="background:#15151b;border:1px solid #262630;border-radius:12px;padding:12px;">
+          <div style="font-size:12px;color:#9ca3af;">Revenue</div>
+          <div style="font-size:22px;font-weight:700;color:#34d399;">₹${totalRev}</div>
+        </div>
+      `;
+
+      const ordersEl = root.querySelector("#sb-tab-orders");
+      if (!orders.length) {
+        ordersEl.innerHTML = `<div style="background:#15151b;border:1px solid #262630;border-radius:12px;padding:18px;color:#9ca3af;">अभी कोई लोकल ऑर्डर सेव नहीं है। नए ऑर्डर WhatsApp पर आ रहे हैं।</div>`;
+      } else {
+        ordersEl.innerHTML = orders.map((o, idx) => `
+          <div style="background:#15151b;border:1px solid #262630;border-radius:12px;padding:14px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>#${esc(o.id || o.orderId || idx + 1)} — ${esc(o.customer || o.name || "Customer")}</strong>
+              <span style="color:#fbbf24;font-weight:700;">₹${esc(o.total || o.amount || 0)}</span>
+            </div>
+            <div style="font-size:13px;color:#d1d5db;margin:6px 0;">${esc(o.itemsText || o.address || "")}</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select data-oi="${idx}" class="sb-status" style="background:#0f0f14;color:#fff;border:1px solid #3a3a46;border-radius:8px;padding:6px 8px;">
+                ${["Pending", "Preparing", "Out for Delivery", "Delivered"].map((st) =>
+                  `<option value="${st}" ${(o.status || "Pending") === st ? "selected" : ""}>${st}</option>`
+                ).join("")}
+              </select>
+              <button data-delo="${idx}" style="background:#3f1d1d;color:#fca5a5;border:1px solid #7f1d1d;border-radius:8px;padding:6px 10px;cursor:pointer;">Delete</button>
+            </div>
+          </div>
+        `).join("");
+
+        ordersEl.querySelectorAll(".sb-status").forEach((sel) => {
+          sel.onchange = () => {
+            orders[Number(sel.dataset.oi)].status = sel.value;
+            saveOrders(oKey, orders);
+            renderAll();
+          };
+        });
+        ordersEl.querySelectorAll("[data-delo]").forEach((btn) => {
+          btn.onclick = () => {
+            orders.splice(Number(btn.dataset.delo), 1);
+            saveOrders(oKey, orders);
+            renderAll();
+          };
+        });
+      }
+
+      const menuEl = root.querySelector("#sb-tab-menu");
+      menuEl.innerHTML = `
+        <div style="background:#15151b;border:1px solid #262630;border-radius:12px;padding:14px;margin-bottom:12px;">
+          <div style="font-weight:700;margin-bottom:8px;">Add Menu Item</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="sb-m-name" placeholder="Item name" style="flex:2;min-width:160px;padding:9px;border-radius:8px;border:1px solid #3a3a46;background:#0f0f14;color:#fff;" />
+            <input id="sb-m-price" type="number" placeholder="Price ₹" style="flex:1;min-width:90px;padding:9px;border-radius:8px;border:1px solid #3a3a46;background:#0f0f14;color:#fff;" />
+            <button id="sb-m-add" style="padding:9px 14px;border-radius:8px;border:0;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;">Add</button>
+          </div>
+        </div>
+        ${menu.map((m, i) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#15151b;border:1px solid #262630;border-radius:10px;padding:10px 14px;margin-bottom:8px;">
+            <div><strong>${esc(m.name)}</strong> — <span style="color:#34d399;">₹${esc(m.price)}</span></div>
+            <button data-delm="${i}" style="background:#3f1d1d;color:#fca5a5;border:1px solid #7f1d1d;border-radius:8px;padding:5px 10px;cursor:pointer;">Remove</button>
+          </div>
+        `).join("")}
+      `;
+
+      menuEl.querySelector("#sb-m-add").onclick = () => {
+        const name = (menuEl.querySelector("#sb-m-name").value || "").trim();
+        const price = Number(menuEl.querySelector("#sb-m-price").value || 0);
+        if (!name || !price) return;
+        menu.push({ name, price });
+        saveMenu(mKey, menu);
+        renderAll();
+      };
+      menuEl.querySelectorAll("[data-delm]").forEach((btn) => {
+        btn.onclick = () => {
+          menu.splice(Number(btn.dataset.delm), 1);
+          saveMenu(mKey, menu);
+          renderAll();
+        };
+      });
+    }
+
+    if (savedAuth) renderAll();
   }
 
   function checkHash() {
-    if (location.hash.toLowerCase() === "#admin") {
-      openAdminModal();
-    }
+    if (location.hash.toLowerCase() === "#admin") openPanel();
   }
 
   window.addEventListener("hashchange", checkHash);
   window.addEventListener("DOMContentLoaded", checkHash);
   setTimeout(checkHash, 300);
 })();
- </script>
+            </script>
+  
   
   
 
