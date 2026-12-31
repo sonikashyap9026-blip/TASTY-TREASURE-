@@ -2125,11 +2125,18 @@
 
       window.addEventListener('DOMContentLoaded', init);
 </script>
-
 <script>
 (function () {
   const targetWa = "916394754546";
   const targetUpi = "9026794247@ptyes";
+
+  function fixWaUrl(url) {
+    if (typeof url !== "string") return url;
+    return url
+      .replace(/9876543210/g, targetWa)
+      .replace(/(wa\.me\/)\d+/gi, "$1" + targetWa)
+      .replace(/([?&]phone=)\d+/gi, "$1" + targetWa);
+  }
 
   window.PAYMENT_CONFIG = Object.assign({}, window.PAYMENT_CONFIG || {}, {
     brandName: "SpiceBox Kitchen",
@@ -2138,15 +2145,19 @@
     qrImagePath: "upi-qr.png"
   });
 
+  const origOpen = window.open;
+  window.open = function (url, target, features) {
+    return origOpen.call(window, fixWaUrl(url), target, features);
+  };
+
   document.addEventListener("click", function (e) {
-    const link = e.target.closest("a[href*='wa.me'], a[href*='api.whatsapp.com']");
+    const link = e.target.closest("a[href*='wa.me'], a[href*='api.whatsapp.com'], a[href*='9876543210']");
     if (!link) return;
-    link.href = link.href
-      .replace(/wa\.me\/\d+/i, "wa.me/" + targetWa)
-      .replace(/phone=\d+/i, "phone=" + targetWa);
+    link.href = fixWaUrl(link.href);
   }, true);
 })();
 </script>
+
 
 </body>
 </html>
